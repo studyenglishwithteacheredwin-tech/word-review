@@ -69,12 +69,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outlin
 .sound .chip.on { background: var(--pink); color: #fff; }
 .sound .chip.on .l, .sound .chip.on .w b { color: #fff; }
 .sound .hint { width: 100%; color: var(--muted); font-size: 12px; }
-.modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
-.modes button { padding: 9px 4px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 700; line-height: 1.1; }
+.modes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; }
+.modes button { padding: 9px 2px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 700; line-height: 1.1; }
 .modes button small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
 .modes button[aria-pressed="true"][data-m="learn"] { background: var(--blue); color: #fff; border-color: var(--blue); }
 .modes button[aria-pressed="true"][data-m="listen"] { background: var(--purple); color: #fff; border-color: var(--purple); }
 .modes button[aria-pressed="true"][data-m="spell"] { background: var(--orange); color: #fff; border-color: var(--orange); }
+.modes button[aria-pressed="true"][data-m="build"] { background: var(--green); color: #fff; border-color: var(--green); }
 .modes button[aria-pressed="true"][data-m="test"] { background: var(--pink); color: #fff; border-color: var(--pink); }
 .modes button[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
 
@@ -123,6 +124,21 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outlin
 .tile[disabled] { visibility: hidden; }
 .tile.no { border-color: var(--pink); color: var(--pink); animation: shake .3s; }
 @media (prefers-reduced-motion: reduce) { .tile.no { animation: none; } }
+/* build a sentence */
+.pic.mid { width: min(62%, 26vh, 230px); }
+.pic.mid .num { font-size: 80px; }
+.pic.mystery img, .pic.mystery .num { filter: blur(16px) grayscale(1); opacity: .75; }
+.pic img, .pic .num { transition: filter .6s, opacity .6s; }
+.ans { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-content: flex-start; min-height: 112px; width: 100%; padding: 10px 8px; border-radius: 14px; background: var(--soft);
+  background-image: repeating-linear-gradient(transparent 0 44px, var(--line) 44px 46px, transparent 46px 50px); background-position: 0 10px; border: 1px solid var(--line); }
+.ans.ok { border-color: var(--green); box-shadow: 0 0 0 3px rgba(43,138,62,.25); }
+.ans.no { border-color: var(--pink); animation: shake .3s; }
+@media (prefers-reduced-motion: reduce) { .ans.no { animation: none; } }
+.wt { min-height: 44px; padding: 6px 12px; border-radius: 12px; background: #F3ECF7; border: 2px solid var(--purple); color: var(--purple); font-weight: 700; font-size: 18px; line-height: 1.1; }
+.ans .wt { background: #fff; border-color: var(--blue); color: var(--blue); }
+.ans.ok .wt { border-color: var(--green); color: var(--green); }
+.wt[disabled] { visibility: hidden; }
+.bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
 .score { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .done { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .done .big { font-size: 48px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
@@ -286,12 +302,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outlin
         <button data-m="learn" aria-pressed="${mode === 'learn'}">Learn<small>Học từ</small></button>
         <button data-m="listen" aria-pressed="${mode === 'listen'}">Listen<small>Nghe, chọn</small></button>
         <button data-m="spell" aria-pressed="${mode === 'spell'}">Spell<small>Đánh vần</small></button>
+        <button data-m="build" aria-pressed="${mode === 'build'}">Build<small>Ghép câu</small></button>
         <button data-m="test" aria-pressed="${mode === 'test'}">Test<small>Kiểm tra</small></button>
       </div>
       <div id="stage"></div>`;
     app.querySelector('#back').onclick = () => { location.hash = 'home'; };
     app.querySelectorAll('.modes button').forEach(el => el.onclick = () => { stop(); mode = el.dataset.m; renderUnit(); });
-    ({ learn, listen, spell, test })[mode](app.querySelector('#stage'));
+    ({ learn, listen, spell, build, test })[mode](app.querySelector('#stage'));
   }
 
   // ---------- learn ----------
@@ -421,6 +438,74 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outlin
       play(w.audio);
     }
     st.innerHTML = `<div class="card"><div class="hint">Look, listen, then spell the word with the letters.<br>Nhìn, nghe, rồi ghép chữ cái thành từ.</div>
+      <button class="btn play" id="go">▶ Start · Bắt đầu</button></div>`;
+    st.querySelector('#go').onclick = round;
+  }
+
+
+  // ---------- build a sentence ----------
+  let SENT = null;
+  async function sentenceData() {
+    if (!SENT) { try { SENT = await getJSON('sentences.json'); } catch (e) { SENT = {}; } }
+    return SENT;
+  }
+  function say(text) {   // read the sentence aloud with the phone's own English voice (if it has one)
+    try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {}
+  }
+  async function build(st) {
+    st.innerHTML = `<div class="loading">Loading… · Đang tải…</div>`;
+    const all = (await sentenceData())[U.unit] || [];
+    if (!all.length) { st.innerHTML = `<div class="card"><div class="hint">No sentences for this unit yet.<br>Bài này chưa có câu.</div></div>`; return; }
+    const order = shuffle(all);
+    let r = 0, score = 0;
+    function round() {
+      if (r >= order.length) {
+        st.innerHTML = `<div class="card done"><div class="big">${score} / ${order.length}</div>
+          <div>${score === order.length ? 'Perfect sentences! · Ghép câu hoàn hảo!' : 'Good work! · Làm tốt lắm!'}</div>
+          <div class="hint">Right on the first try · Đúng ngay lần đầu</div>
+          <div class="row"><button class="btn blue" id="again">Play again · Chơi lại</button></div></div>`;
+        st.querySelector('#again').onclick = () => build(st);
+        return;
+      }
+      const item = order[r], w = U.words[item.w];
+      const words = item.s.split(' ');
+      let tiles = shuffle(words.map((t, i) => ({ t, i })));
+      if (words.length > 1 && tiles.every((x, k) => x.i === k)) tiles.reverse();
+      const placed = []; let mistakes = 0, locked = false;
+      st.innerHTML = `<div class="card">
+        <div class="score">Sentence ${r + 1} of ${order.length} · ★ ${score}</div>
+        ${picHTML(w, 'pic mid mystery')}
+        <div class="hint">Put the words in order to see the picture.<br>Xếp các từ thành câu để xem tranh.</div>
+        <div class="ans" id="ans" aria-live="polite"></div>
+        <div class="bank" id="bank">${tiles.map((x, k) => `<button class="wt" data-k="${k}">${esc(x.t)}</button>`).join('')}</div>
+        <div class="row"><button class="btn ghost" id="undo">↩ Undo · Xoá</button>${'speechSynthesis' in window ? '<button class="btn play" id="hear">🔊 Hear it</button>' : ''}</div></div>`;
+      const ans = st.querySelector('#ans'), bank = st.querySelector('#bank');
+      function draw() {
+        ans.innerHTML = placed.map((k, n) => `<button class="wt" data-n="${n}">${esc(tiles[k].t)}</button>`).join('');
+        bank.querySelectorAll('.wt').forEach(b => b.disabled = placed.includes(+b.dataset.k));
+        ans.querySelectorAll('.wt').forEach(b => b.onclick = () => { if (locked) return; placed.splice(+b.dataset.n, 1); draw(); });
+      }
+      async function check() {
+        const got = placed.map(k => tiles[k].t).join(' ');
+        if (got === item.s) {
+          locked = true; ans.classList.add('ok');
+          if (mistakes === 0) score++;
+          st.querySelector('.pic').classList.remove('mystery');
+          play(w.audio); await new Promise(res => setTimeout(res, 1300));
+          say(item.s); await new Promise(res => setTimeout(res, 2200));
+          r++; round();
+        } else {
+          mistakes++; locked = true; ans.classList.remove('no'); void ans.offsetWidth; ans.classList.add('no');
+          await new Promise(res => setTimeout(res, 800));
+          ans.classList.remove('no'); placed.length = 0; locked = false; draw();
+        }
+      }
+      bank.querySelectorAll('.wt').forEach(b => b.onclick = () => { if (locked) return; placed.push(+b.dataset.k); draw(); if (placed.length === tiles.length) check(); });
+      st.querySelector('#undo').onclick = () => { if (locked) return; placed.pop(); draw(); };
+      const h = st.querySelector('#hear'); if (h) h.onclick = () => say(item.s);
+      draw();
+    }
+    st.innerHTML = `<div class="card"><div class="hint">Build the sentence from the words. When it is right, the picture appears.<br>Ghép các từ thành câu. Khi đúng, bức tranh sẽ hiện ra.</div>
       <button class="btn play" id="go">▶ Start · Bắt đầu</button></div>`;
     st.querySelector('#go').onclick = round;
   }

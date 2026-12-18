@@ -10,3 +10,7 @@ To add Starters / Flyers / KET later: export to data/<level>/ and add a level pi
 
 ## Flyers
 flyers/ — Flyers Word Review app (27 units, 477 words). Live at /word-review/flyers/. Own service worker cache and progress keys.
+
+## Build mode (sentences)
+Fifth mode "Build": kids tap shuffled words into a sentence; the blurred picture of the unit word appears when it is right.
+Sentences live in data/movers/sentences.json ({"<unit>": [{"s": sentence, "w": index of the target word in that unit}]}).
