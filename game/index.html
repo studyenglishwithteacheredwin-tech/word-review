@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Word games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="preload" href="assets/lilita.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./assets/three.module.min.js"}}</script>
+</head>
+<body data-bg="poster">
+<div id="bg"></div>
+<canvas id="c"></canvas>
+<div id="says" hidden></div>
+<div id="touch" hidden></div>
+<div id="pads"></div>
+<button id="bumpbtn" hidden>Bump!</button>
+
+<div id="play" hidden>
+  <div id="hud" hidden></div>
+  <div id="cap" hidden><i id="capart"></i><button id="bubble" aria-label="Listen again"><span id="line"></span></button><div id="timer"><i></i></div></div>
+  <div id="banner" aria-live="polite"></div>
+  <div id="fx"></div>
+</div>
+<button id="pause" data-go="pause" aria-label="Pause" hidden><i></i><i></i></button>
+
+<main>
+  <section id="title">
+    <h1>Captain Snap's <br>Word Party</h1>
+    <p id="unitname"></p>
+    <p id="loading">Loading… · Đang tải…</p>
+    <div id="titlebtns" hidden>
+      <button class="big" data-go="party">Play the party</button>
+      <div class="games">
+        <button data-go="tiles" style="--c:#ff6a2b"><span data-hero="0,run"></span>Hot Tiles</button>
+        <button data-go="bump" style="--c:#12a9cf"><span data-hero="2,jump"></span>Bumper Bash</button>
+        <button data-go="says" style="--c:#7a45d6"><span data-hero="1,clap"></span>Captain Says</button>
+      </div>
+      <div class="small"><button data-go="exit">‹ Back to my words</button><button data-go="book">Sticker book</button><button data-go="setup">Hero and speed</button><button data-go="music">Music on</button></div>
+    </div>
+  </section>
+
+  <section id="setup" class="card" hidden>
+    <h2>Your hero</h2>
+    <p class="note">Tap your hero to change it.</p>
+    <div id="heroes"></div>
+    <h3>Speed</h3>
+    <div class="seg" role="group" aria-label="Speed"><button data-set="speed" data-v="easy">Slow</button><button data-set="speed" data-v="normal">Normal</button><button data-set="speed" data-v="fast">Fast</button></div>
+    <h3>The captain's words</h3>
+    <div class="seg" role="group" aria-label="Show the captain's words"><button data-set="words" data-v="true">Listen and read</button><button data-set="words" data-v="false">Only listen</button></div>
+    <button class="big" data-go="setupok">OK</button>
+  </section>
+
+  <section id="how" class="card" hidden>
+    <p id="howgame"></p><h2 id="howname"></h2>
+    <div id="howart"></div>
+    <ol id="howlist"></ol>
+    <p id="howmove"></p>
+    <button class="big" data-go="start">Go!</button>
+    <div class="small"><button data-go="back">Back</button><button data-go="setup">Hero and speed</button></div>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <p id="reshead"></p><h2 id="reswin"></h2>
+    <div id="podium"></div>
+    <div id="review"></div>
+    <button class="big" id="next" data-go="again">Play again</button>
+    <div class="small"><button data-go="back">Home</button><button data-go="book">Sticker book</button></div>
+  </section>
+
+  <section id="book" class="card wide" hidden>
+    <h2>Sticker book</h2><p id="count"></p>
+    <div id="stickers"></div>
+    <button class="big" data-go="back">Back</button>
+  </section>
+</main>
+
+<div id="paused" hidden><div class="card"><h2>Pause</h2><button class="big" data-go="resume">Play</button><div class="small"><button data-go="restart">Start again</button><button data-go="music">Music on</button><button data-go="leave">Home</button></div></div></div>
+<div id="confetti" aria-hidden="true"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
