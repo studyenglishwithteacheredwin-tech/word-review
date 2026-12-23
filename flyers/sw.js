@@ -1,6 +1,6 @@
 // Offline cache: the app shell is cached on install; each unit is cached the first time it is opened.
 const CACHE = 'word-review-flyers-v4';
-const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'data/flyers/index.json', 'data/flyers/thumbs.json'];
+const SHELL = ['./', 'index.html', '../app/app.js', '../app/app.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'data/flyers/index.json', 'data/flyers/thumbs.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('word-review-flyers-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
