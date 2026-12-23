@@ -25,14 +25,14 @@ export function resize() {
   W = innerWidth; H = innerHeight; if (!W || !H) return;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, W * H > 1.6e6 ? 1.25 : 2)); renderer.setSize(W, H, false); if (fitArgs) fit(...fitArgs);
 }
-// Puts a disc of radius R between `top` and `bottom` pixels of free space.
+// Puts a disc of radius R (and depth `deep`) between `top` and `bottom` pixels of free space.
 const base = new THREE.Vector3(); let shift = 0;
-export function fit(R, top, bottom, tall = 1.9) {
-  fitArgs = [R, top, bottom, tall]; cam.aspect = W / H; const dir = new THREE.Vector3(0, 1.28, 1).normalize(), v = new THREE.Vector3(); cam.clearViewOffset();
+export function fit(R, top, bottom, tall = 1.9, deep = R) {
+  fitArgs = [R, top, bottom, tall, deep]; cam.aspect = W / H; const dir = new THREE.Vector3(0, 1.28, 1).normalize(), v = new THREE.Vector3(); cam.clearViewOffset();
   for (let d = 9; d < 90; d += .4) {
     cam.position.copy(dir).multiplyScalar(d); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
     let x = 0, lo = 9, hi = -9;
-    for (let a = 0; a < 24; a++) for (const y of [-.6, tall]) { v.set(Math.cos(a / 12 * Math.PI) * R, y, Math.sin(a / 12 * Math.PI) * R).project(cam); x = Math.max(x, Math.abs(v.x)); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
+    for (let a = 0; a < 24; a++) for (const y of [-.6, tall]) { v.set(Math.cos(a / 12 * Math.PI) * R, y, Math.sin(a / 12 * Math.PI) * deep).project(cam); x = Math.max(x, Math.abs(v.x)); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
     if (x < .97 && (hi - lo) / 2 * H <= H - top - bottom) { const mid = (1 - (hi + lo) / 2) / 2 * H, want = top + (H - top - bottom) / 2; shift = mid - want; break; }
   }
   cam.setViewOffset(W, H, 0, shift, W, H); base.copy(cam.position);

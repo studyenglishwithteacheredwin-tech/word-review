@@ -39,7 +39,7 @@ export async function loadVoices() {
   };
   const bytes = uri => Uint8Array.from(atob(uri.slice(uri.indexOf(',') + 1)), c => c.charCodeAt(0)).buffer;
   await Promise.all([
-    fetch('assets/voice.mp3').then(r => { if (!r.ok) throw new Error('voice'); return r.arrayBuffer(); }).then(all => Promise.all(Object.entries(VOICE).map(([k, [at, n]]) => add('x:' + k, all.slice(at, at + n))))).catch(() => { /* the device's own voice reads instead */ }),
+    fetch('assets/voice-2.mp3').then(r => { if (!r.ok) throw new Error('voice'); return r.arrayBuffer(); }).then(all => Promise.all(Object.entries(VOICE).map(([k, [at, n]]) => add('x:' + k, all.slice(at, at + n))))).catch(() => { /* the device's own voice reads instead */ }),
     ...WORDS.map(w => add('w:' + w.i, bytes(w.audio)).catch(() => {}))
   ]);
 }

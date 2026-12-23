@@ -9,8 +9,8 @@ let kind = 'stars', shown = '', said = [];
 export const ui = {
   missedWords: new Set(), newStickers: new Set(),
   captain(face, text, keys = []) { const c = $('#cap'); c.hidden = false; $('#capart').style.cssText = `--x:${CAP[face] % 3};--y:${Math.floor(CAP[face] / 3)}`; c.classList.remove('talk', 'shows'); void c.offsetWidth; c.classList.add('talk'); c.classList.toggle('long', text.length > 34); $('#line').textContent = text; said = keys; },
-  captainShows(face, w) { this.captain(face, ''); $('#cap').classList.add('shows'); $('#line').innerHTML = wordArt(w); },
-  hud(heroes, k) { kind = k; shown = ''; $('#hud').hidden = false; $('#hud').innerHTML = heroes.map((h, i) => `<div class="chip${h.human >= 0 ? ' me' : ''}" data-i="${i}" style="--c:${HEROES[h.who].color}">${heroArt(h.who, 'stand')}<b></b></div>`).join(''); this.score(heroes); },
+  captainShows(face, w, name) { this.captain(face, '', name ? ['w:' + w.i] : []); $('#cap').classList.add('shows'); $('#line').innerHTML = wordArt(w); if (name) $('#line').append(w.text); },
+  hud(heroes, k) { kind = k; shown = ''; $('#hud').hidden = false; $('#hud').innerHTML = heroes.filter(h => h.human >= 0).map((h, i) => `<div class="chip me" data-i="${i}" style="--c:${HEROES[h.who].color}">${heroArt(h.who, 'stand')}<b></b></div>`).join(''); this.score(heroes); },
   score(heroes) { const s = heroes.map(h => kind === 'hearts' ? h.hearts + ':' + h.score : h.score).join(); if (s === shown) return; shown = s; heroes.forEach((h, i) => { const c = $(`#hud [data-i="${i}"]`); if (!c) return; c.lastChild.innerHTML = kind === 'hearts' ? `<u>${'♥'.repeat(Math.max(0, h.hearts))}<s>${'♥'.repeat(3 - Math.max(0, h.hearts))}</s></u>` : `★ ${h.score}`; c.classList.toggle('dead', kind === 'hearts' && h.hearts <= 0); }); },
   timer(v) { $('#timer i').style.transform = `scaleX(${Math.max(0, Math.min(1, v))})`; $('#timer').classList.toggle('low', v < .3); },
   banner(t) { const b = $('#banner'); b.textContent = t; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); },

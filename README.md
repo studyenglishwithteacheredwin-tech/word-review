@@ -12,4 +12,4 @@ To add Starters / Flyers / KET later: export to data/<level>/ and add a level pi
 flyers/ — Flyers Word Review app (27 units, 477 words). Live at /word-review/flyers/. Own service worker cache and progress keys.
 
 ## Word games
-game/ — Captain Snap's Word Party (Hot Tiles, Bumper Bash, Captain Says) for one child against the computer. All four apps open it from a unit ("Play the word games", or #u05-play) and hand it that unit's words, pictures and audio, so new words need no change here. Own service worker (word-review-game-vN): raise N when a file in game/assets/ changes.
+game/ — Captain Snap's Word Party (Hot Tiles, Bumper Bash, Captain Says) for one child alone; the only computer player is the bumper in Bumper Bash, who never goes for a picture. All four apps open it from a unit ("Play the word games", or #u05-play) and hand it that unit's words, pictures and audio, so new words need no change here. Own service worker (word-review-game-vN): raise N when a file in game/assets/ changes.

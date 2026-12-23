@@ -179,3 +179,14 @@ h3{font-size:18px;margin-top:12px}
 @media(max-width:700px){#cap.shows #line .pic{height:78px;width:78px}.board:only-child{grid-template-columns:repeat(2,minmax(0,1fr))}.board:only-child button{min-height:84px}.board .pic{width:min(74%,13.5vh)}}
 @media(max-height:480px){#cap.shows #line .pic{height:54px;width:54px}#cap.long #line{font-size:14px}.board .pic{width:auto;height:15vh}#title h1{font-size:34px}}
 @media(max-height:480px){#howart .art{width:64px}.board:only-child{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+/* one child */
+#podium{display:grid;grid-template-columns:none;justify-items:center;gap:2px;color:var(--ink);font-size:20px}
+#podium .art{width:min(38%,150px)}
+.stars{display:flex;justify-content:center;font:400 clamp(54px,12vmin,84px)/1 var(--show)}
+.stars.many{font-size:clamp(28px,6vmin,46px)}
+.stars i{font-style:normal;color:#0b7d9b}.stars i.on{color:var(--sun);-webkit-text-stroke:.12em var(--ink);paint-order:stroke fill;animation:hit .4s var(--d)}
+.pickhero[aria-pressed=true]{outline:5px solid var(--sun);outline-offset:1px}.pickhero[aria-pressed=false]{opacity:.7}
+#deck{grid-template-columns:minmax(0,1fr)}
+.board button.right{background:#b9f7a0;border-color:#1c7a2e;box-shadow:0 0 0 4px #5fe03c}
+#cap.shows #line{display:flex;align-items:center;gap:12px;text-align:left}
+@media(max-width:700px){#hud{right:auto;grid-template-columns:auto}.chip{min-width:104px}}
